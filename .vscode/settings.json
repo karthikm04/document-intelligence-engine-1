@@ -1,0 +1,17 @@
+{
+  "python.analysis.extraPaths": [
+    "./services/api-gateway",
+    "./services/classifier",
+    "./services/docling-service",
+    "./services/chunk-service",
+    "./services/embedding-service",
+    "./services/workflow-engine"
+  ],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  },
+  "[python]": {
+    "editor.formatOnSave": true
+  }
+}

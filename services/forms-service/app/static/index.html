@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forms Extractor</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#dfe3e8;--ac:#2563eb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2229;--tx:#e8ebef;--mut:#98a2b3;--bd:#2f3640;--ac:#6ea0ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--card);display:flex;gap:12px;align-items:center}
+header h1{font-size:16px;margin:0;flex:1}
+main{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:14px;max-width:1400px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+#drop{border:2px dashed var(--bd);border-radius:10px;padding:18px;text-align:center;color:var(--mut);cursor:pointer;margin-bottom:12px}
+#drop.over{border-color:var(--ac);color:var(--ac)}
+.item{padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}.item:hover,.item.sel{border-color:var(--ac)}
+.item small{color:var(--mut);display:block}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;margin-left:6px}
+.ok,.corrected{color:var(--ok)}.review,.corrected-with-warnings{color:var(--warn)}.unsupported{color:var(--bad)}
+h2{font-size:14px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+label{display:block;font-size:12px;color:var(--mut)}
+input,textarea,select{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:70px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--bd);padding:3px}th{font-size:12px;color:var(--mut);text-align:left}
+td input{padding:4px 6px}.wrap{overflow-x:auto}
+button,a.btn{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;font:inherit;display:inline-block}
+button.g,a.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.checks div{padding:2px 0}.p{color:var(--ok)}.f{color:var(--bad)}.n{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<header><h1>Forms Extractor</h1><span id="msg" style="color:var(--mut)"></span></header>
+<main>
+ <aside class="card">
+  <div id="drop">Drop a commercial invoice here<br>or click to choose (PDF, PNG, JPG)<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg" hidden multiple></div>
+  <div id="list"></div>
+ </aside>
+ <section class="card" id="detail"><p style="color:var(--mut)">Upload a form or pick one from the list. Everything extracted is editable; saving re-runs the checks and keeps your correction for training.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let cur=null;
+const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){let t=await r.text();throw new Error(t)}return r};
+const say=t=>{$('#msg').textContent=t};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){const l=await(await api('/forms')).json();$('#list').innerHTML=l.map(f=>`<div class="item ${cur&&cur.id==f.id?'sel':''}" data-id="${f.id}"><b>${esc(f.filename)}</b><span class="badge ${f.status}">${f.status}</span><small>${esc(f.waybill||'no tracking')} · ${f.items??0} items · ${Math.round((f.confidence||0)*100)}%</small></div>`).join('')||'<small>No forms yet.</small>';
+ document.querySelectorAll('.item').forEach(e=>e.onclick=()=>open_(e.dataset.id))}
+async function up(files){for(const f of files){say('Reading '+f.name+' …');const fd=new FormData();fd.append('file',f);
+ try{const r=await(await api('/forms',{method:'POST',body:fd})).json();cur=r;say('Done');await load();show(r)}catch(e){say('Failed: '+e.message.slice(0,200))}}}
+async function open_(id){cur=await(await api('/forms/'+id)).json();await load();show(cur)}
+const H=['waybill','shipment_id','ship_date','invoice_no','po_no','incoterm','purpose','currency','payment_terms','bill_of_lading','relationship'];
+const T=['subtotal','line_total','discount','freight','insurance','packing','handling','other','total','packages','weight'];
+const P=['company','contact','phone','email','tax_id','eori','country'];
+const IC=['qty','unit','weight','packages','description','hs','origin','unit_value','total'];
+function show(r){const d=r.data;cur=r;
+ const inp=(g,k,v)=>`<div><label>${k.replace('_',' ')}</label><input data-g="${g}" data-k="${k}" value="${esc(v)}"></div>`;
+ const parties=Object.entries(d.parties||{}).map(([role,p])=>`<h2>${role}</h2><div class="grid">${P.map(k=>inp('party:'+role,k,p[k])).join('')}</div>
+  <label style="margin-top:6px">address lines (one per line)</label><textarea data-g="party:${role}" data-k="lines">${esc([...(p.company?[]:[]),...(p.address||[])].join('\n')||(p.lines||[]).join('\n'))}</textarea>`).join('');
+ const items=(d.items||[]).map(it=>`<tr>${IC.map(k=>`<td><input data-k="${k}" value="${esc(it[k])}" ${k=='description'?'style="min-width:230px"':'style="min-width:70px"'}></td>`).join('')}<td><button class="g" onclick="this.closest('tr').remove()">✕</button></td></tr>`).join('');
+ $('#detail').innerHTML=`<div class="row"><b style="font-size:16px">${esc(r.filename)}</b><span class="badge ${r.status}">${r.status}</span><span style="color:var(--mut)">confidence ${Math.round((r.confidence||0)*100)}% · ${d.pages||1} page(s) · ${d.engine||''}</span>
+  <span style="flex:1"></span><a class="btn g" href="/forms/${r.id}/file" target="_blank">Original</a><a class="btn g" href="/forms/${r.id}/replica.docx" title="Word copy with the same layout">Replica (DOCX)</a><a class="btn g" href="/forms/${r.id}/layout.json" title="Everything on the page with exact positions">Layout JSON</a><a class="btn g" href="/forms/${r.id}/json?view=data&download=true" title="Extracted fields, items, totals, checks">Data JSON</a><a class="btn g" href="/forms/${r.id}/xlsx">Excel</a><button onclick="del()" class="g">Delete</button></div>
+  <h2>Checks</h2><div class="checks">${(d.checks||[]).map(c=>`<div class="${c.ok===true?'p':c.ok===false?'f':'n'}">${c.ok===true?'✓':c.ok===false?'✗':'–'} ${c.name.replace(/_/g,' ')} <span class="n">— ${esc(c.detail)}</span></div>`).join('')}</div>
+  <h2>Shipment</h2><div class="grid">${H.map(k=>inp('header',k,d.header?.[k])).join('')}</div>
+  ${parties}
+  <h2>Items</h2><div class="wrap"><table id="items"><thead><tr>${IC.map(k=>`<th>${k.replace('_',' ')}</th>`).join('')}<th></th></tr></thead><tbody>${items}</tbody></table></div>
+  <div class="row" style="margin-top:6px"><button class="g" onclick="addRow()">+ Add item</button></div>
+  <h2>Totals</h2><div class="grid">${T.map(k=>inp('totals',k,d.totals?.[k])).join('')}</div>
+  <div class="row" style="margin-top:14px"><button onclick="save()">Save correction</button><span id="saved" style="color:var(--mut)"></span></div>
+  <h2>Teach new wording</h2><div class="row"><select id="tg"><option value="header">header field</option><option value="totals">totals field</option><option value="sections">party section</option></select>
+   <input id="tf" placeholder="field e.g. invoice_no" style="max-width:200px"><input id="tp" placeholder="printed wording e.g. inv\\.? number" style="max-width:260px"><button class="g" onclick="teach()">Add &amp; re-read</button></div>`}
+function addRow(){const tb=$('#items tbody');const tr=document.createElement('tr');tr.innerHTML=IC.map(k=>`<td><input data-k="${k}" ${k=='description'?'style="min-width:230px"':'style="min-width:70px"'}></td>`).join('')+'<td><button class="g" onclick="this.closest(\'tr\').remove()">✕</button></td>';tb.appendChild(tr)}
+function collect(){const d=JSON.parse(JSON.stringify(cur.data));d.header={};d.totals={};
+ document.querySelectorAll('[data-g]').forEach(e=>{const g=e.dataset.g,k=e.dataset.k,v=e.value.trim();
+  if(g=='header'){if(v)d.header[k]=v}else if(g=='totals'){if(v)d.totals[k]=v}
+  else{const role=g.split(':')[1];d.parties[role]=d.parties[role]||{};
+   if(k=='lines'){const ls=v.split('\n').map(s=>s.trim()).filter(Boolean);d.parties[role].lines=ls;d.parties[role].address=ls}else{if(v)d.parties[role][k]=v;else delete d.parties[role][k]}}});
+ d.items=[...document.querySelectorAll('#items tbody tr')].map(tr=>{const it={};tr.querySelectorAll('input').forEach(i=>{if(i.value.trim())it[i.dataset.k]=i.value.trim()});return it});
+ return d}
+async function save(){const d=collect();try{const r=await(await api('/forms/'+cur.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({header:d.header,totals:d.totals,parties:d.parties,items:d.items})})).json();cur=r;await load();show(r);$('#saved').textContent='Saved '+new Date().toLocaleTimeString()}catch(e){say('Save failed: '+e.message.slice(0,200))}}
+async function del(){if(!confirm('Delete this form?'))return;await api('/forms/'+cur.id,{method:'DELETE'});cur=null;$('#detail').innerHTML='';load()}
+async function teach(){const g=$('#tg').value,f=$('#tf').value.trim(),p=$('#tp').value.trim();if(!f||!p)return say('Enter the field and the wording');
+ try{await api('/config/fields',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({[g]:{[f]:[p]}})});say('Learned. Re-upload the form to re-read it.')}catch(e){say('Rejected: '+e.message.slice(0,160))}}
+const drop=$('#drop'),fi=$('#file');drop.onclick=()=>fi.click();fi.onchange=()=>up(fi.files);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');up(e.dataTransfer.files)};
+load();
+</script></body></html>

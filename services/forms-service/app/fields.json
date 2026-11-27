@@ -1,0 +1,376 @@
+{
+ "_note": "All wording lives here (or in the override file the UI edits). Values are regexes matched against the whole printed key, lower-cased, trailing colon removed.",
+ "header": {
+  "waybill": [
+   "air waybill no\\.? ?/ ?tracking no\\.?",
+   "waybill number",
+   "waybill no\\.?",
+   "tracking (?:no\\.?|number|#)",
+   "awb(?: no\\.?)?",
+   "air ?waybill(?: no\\.?| number)?",
+   "awb(?: no\\.?| number)?",
+   "tracking(?: no\\.?| number| #)?",
+   "house (?:air )?waybill.*",
+   "h?awb",
+   "consignment (?:no\\.?|number)"
+  ],
+  "shipment_id": [
+   "shipment id"
+  ],
+  "ship_date": [
+   "ship date",
+   "date of shipment",
+   "invoice date",
+   "date",
+   "date of invoice",
+   "dated"
+  ],
+  "invoice_no": [
+   "invoice no\\.?",
+   "invoice number",
+   "invoice #",
+   "invoice (?:no|nr|number|#)\\.?",
+   "inv\\.? ?(?:no|nr|#)\\.?",
+   "proforma (?:no|number|#)",
+   "invoice ?#"
+  ],
+  "po_no": [
+   "purchase order no\\.?",
+   "po no\\.?",
+   "p\\.?o\\.? number",
+   "customer po(?: no\\.?)?",
+   "(?:purchase )?order (?:no|number)\\.?",
+   "po ?#"
+  ],
+  "payment_terms": [
+   "payment terms",
+   "terms of payment"
+  ],
+  "bill_of_lading": [
+   "bill of lading"
+  ],
+  "purpose": [
+   "purpose of shipment",
+   "reason for export",
+   "purpose(?: of export)?"
+  ],
+  "incoterm": [
+   "terms of sale(?: \\(incoterm\\))?",
+   "of sale",
+   "incoterm",
+   "terms of delivery",
+   "incoterms?(?: 20\\d\\d)?",
+   "terms of (?:sale|delivery|shipment)(?: \\(incoterms?\\))?",
+   "delivery terms"
+  ],
+  "currency": [
+   "currency code",
+   "currency",
+   "currency(?: of sale)?",
+   "curr\\.?"
+  ],
+  "relationship": [
+   "parties to transaction"
+  ]
+ },
+ "totals": {
+  "line_total": [
+   "invoice line total"
+  ],
+  "discount": [
+   "discount/?rebate"
+  ],
+  "subtotal": [
+   "invoice sub-?total",
+   "sub-?total"
+  ],
+  "freight": [
+   "freight",
+   "freight(?: charges?)?",
+   "shipping(?: cost| charges?)?"
+  ],
+  "insurance": [
+   "insurance"
+  ],
+  "packing": [
+   "packing"
+  ],
+  "handling": [
+   "handling"
+  ],
+  "other": [
+   "other"
+  ],
+  "total": [
+   "invoice total",
+   "total invoice amount",
+   "total amount",
+   "total value",
+   "total",
+   "grand total",
+   "total invoice value",
+   "total amount(?: due)?",
+   "amount due",
+   "total \\(?[a-z]{3}\\)?"
+  ],
+  "packages": [
+   "total number of packages",
+   "total packages",
+   "number of packages",
+   "no\\.? of packages",
+   "total pkgs?\\.?",
+   "total pieces",
+   "pieces"
+  ],
+  "weight": [
+   "total weight",
+   "weight"
+  ],
+  "net_weight": [
+   "net weight",
+   "total net weight",
+   "net wt\\.?",
+   "total net wt\\.?"
+  ],
+  "gross_weight": [
+   "gross weight",
+   "total gross weight",
+   "gross wt\\.?",
+   "total gross wt\\.?"
+  ],
+  "tax": [
+   "tax",
+   "vat",
+   "gst",
+   "total tax"
+  ]
+ },
+ "sections": {
+  "exporter": [
+   "exporter",
+   "from",
+   "shipper",
+   "sender",
+   "seller",
+   "ship from",
+   "shipped from",
+   "sold by",
+   "supplier",
+   "vendor",
+   "exporter ?/ ?shipper",
+   "shipper ?/ ?exporter",
+   "from \\(exporter\\)"
+  ],
+  "consignee": [
+   "consignee",
+   "ship to",
+   "deliver to",
+   "receiver",
+   "recipient",
+   "ship ?-?to(?: party)?",
+   "delivery address",
+   "consigned to",
+   "send to",
+   "consignee ?/ ?ship ?to",
+   "deliver to(?: address)?"
+  ],
+  "importer": [
+   "sold to.*",
+   "importer.*",
+   "buyer",
+   "bill to",
+   "invoice to",
+   "customer",
+   "notify(?: party)?",
+   "billing address",
+   "sold to",
+   "importer of record"
+  ]
+ },
+ "party_keys": {
+  "contact": [
+   "contact name",
+   "contact",
+   "attn\\.?",
+   "attention"
+  ],
+  "tax_id": [
+   "tax id.*",
+   "ein.*",
+   "vat.*",
+   "gst.*",
+   "tin.*",
+   "tax no.*",
+   "vat id.*"
+  ],
+  "eori": [
+   "eori no\\.?"
+  ],
+  "phone": [
+   "telephone no\\.?",
+   "phone",
+   "tel\\.?",
+   "mobile",
+   "tel",
+   "telephone",
+   "phone no\\.?",
+   "ph\\.?"
+  ],
+  "email": [
+   "e-?mail",
+   "email address"
+  ],
+  "country": [
+   "country/territory",
+   "country"
+  ],
+  "label_only": [
+   "company name/address",
+   "name/address",
+   "address"
+  ]
+ },
+ "skip_in_party": [
+  "parties to transaction.*",
+  "(?:x )?related(?: x)?",
+  "(?:x )?non-related",
+  "x",
+  "(?:x )?same as consignee.*"
+ ],
+ "above_strip": [
+  "terms\\s+"
+ ],
+ "block_stops": [
+  "if there is a designated broker.*",
+  "name of broker.*",
+  "duties and taxes.*",
+  "additional comments.*",
+  "declaration statement.*",
+  "bank.*",
+  "remarks.*",
+  "notes.*",
+  "signature.*"
+ ],
+ "columns": {
+  "packages": [
+   "packages",
+   "\\bpkgs?\\b",
+   "no\\.? of packages"
+  ],
+  "qty": [
+   "units",
+   "\\bqty\\b",
+   "quantity",
+   "\\bpcs\\b"
+  ],
+  "weight": [
+   "weight",
+   "net wt",
+   "\\bwt\\b"
+  ],
+  "unit": [
+   "measure",
+   "u/m",
+   "\\buom\\b"
+  ],
+  "description": [
+   "description",
+   "\\bitem\\b",
+   "goods"
+  ],
+  "hs": [
+   "harmonized",
+   "harm\\.? code",
+   "tariff",
+   "hs code",
+   "\\bhs\\b",
+   "\\bhts\\b",
+   "commodity code"
+  ],
+  "origin": [
+   "country",
+   "c/t/o",
+   "origin",
+   "terr",
+   "\\bcoo\\b"
+  ],
+  "unit_value": [
+   "unit value",
+   "unit price",
+   "\\bprice\\b",
+   "\\brate\\b"
+  ],
+  "total": [
+   "total value",
+   "line total",
+   "amount",
+   "total",
+   "extended"
+  ]
+ },
+ "units": [
+  "EA",
+  "PR",
+  "PC",
+  "PCS",
+  "SET",
+  "KG",
+  "LB",
+  "BOX",
+  "CTN",
+  "DZ",
+  "M",
+  "L",
+  "KT",
+  "PK",
+  "PKG",
+  "SQM"
+ ],
+ "line_patterns": {
+  "totals_row": "^(?P<packages>\\d+)\\s+(?P<units>\\d+(?:\\.\\d+)?)\\s+(?P<net_weight>\\d+(?:\\.\\d+)?)\\s*(?:LBS?|KGS?)\\s+(?P<gross_weight>\\d+(?:\\.\\d+)?)\\s*(?:LBS?|KGS?)(?:\\s|$)"
+ },
+ "countries": [
+  "UNITED STATES",
+  "UNITED STATES OF AMERICA",
+  "USA",
+  "CANADA",
+  "MEXICO",
+  "AUSTRALIA",
+  "UNITED KINGDOM",
+  "GREAT BRITAIN",
+  "GERMANY",
+  "FRANCE",
+  "ITALY",
+  "SPAIN",
+  "INDIA",
+  "CHINA",
+  "HONG KONG",
+  "JAPAN",
+  "SOUTH KOREA",
+  "SINGAPORE",
+  "NETHERLANDS",
+  "BELGIUM",
+  "SWEDEN",
+  "NORWAY",
+  "DENMARK",
+  "IRELAND",
+  "NEW ZEALAND",
+  "BRAZIL",
+  "TURKEY",
+  "SWITZERLAND",
+  "UNITED ARAB EMIRATES",
+  "SOUTH AFRICA",
+  "ISRAEL",
+  "POLAND",
+  "PORTUGAL",
+  "AUSTRIA",
+  "FINLAND",
+  "THAILAND",
+  "MALAYSIA",
+  "PHILIPPINES",
+  "INDONESIA",
+  "VIETNAM",
+  "TAIWAN",
+  "SAUDI ARABIA"
+ ]
+}

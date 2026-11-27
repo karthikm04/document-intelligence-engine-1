@@ -1,0 +1,25 @@
+# Separate compose file: adds forms-service without editing your docker-compose.yml.
+# Run with:  docker compose -f docker-compose.yml -f docker-compose.forms.yml up -d --build forms-service
+services:
+  forms-service:
+    build: ./services/forms-service
+    ports:
+      - "8003:8003"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: docpipeline
+      POSTGRES_USER: docpipeline
+      POSTGRES_PASSWORD: docpipeline
+      # Optional Claude retry for forms the local reader is unsure about (costs per page; off by default):
+      # FORMS_LLM: "on"
+      # ANTHROPIC_API_KEY: "sk-ant-..."
+    volumes:
+      - forms_data:/data/forms
+    depends_on:
+      - postgres
+    restart: on-failure
+    mem_limit: 2g
+
+volumes:
+  forms_data:
